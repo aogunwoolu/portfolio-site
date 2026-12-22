@@ -1,0 +1,292 @@
+@import url('https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:wght@400;700&family=JetBrains+Mono&display=swap');
+
+/* Ansible101's own dark theme, kept separate from the rest of the site */
+.a101 {
+  --sign: #060606;
+  --panel: #1e1e1d;
+  --ink: #ecece7;
+  --ink-2: #c4c4be;
+  --ink-3: #969690;
+  --rule: #3a3a37;
+  --rule-2: #565652;
+  --signal: #185ebc;
+
+  display: block;
+  overflow: hidden;
+  container-type: inline-size;
+  border: 1px solid var(--rule-2);
+  border-radius: 3px;
+  background: var(--panel);
+  color: var(--ink);
+  font-family: 'Atkinson Hyperlegible', system-ui, sans-serif;
+  font-variant-numeric: tabular-nums;
+  transition: border-color 0.2s;
+}
+
+.a101:hover {
+  border-color: var(--ink-2);
+}
+
+.a101:focus-visible {
+  outline-color: white;
+  border-radius: 3px;
+}
+
+.a101 b {
+  font-weight: 700;
+}
+
+.a101-cover {
+  display: grid;
+  grid-template-columns: 31% 1fr;
+  height: 40cqw;
+}
+
+.a101-pictogram {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 3.4cqw;
+  height: 3.4cqw;
+  border-radius: 2px;
+  background: var(--sign);
+  color: white;
+}
+
+.a101-pictogram svg {
+  width: 62%;
+  height: 62%;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+/* Where you are in the run */
+.a101-position {
+  display: flex;
+  flex-direction: column;
+  padding: 2.4cqw;
+  background: var(--signal);
+  color: white;
+}
+
+.a101-play {
+  display: flex;
+  align-items: center;
+  gap: 1.1cqw;
+  font-size: 1.75cqw;
+  line-height: 1.2;
+}
+
+.a101-play .a101-pictogram {
+  width: 4.4cqw;
+  height: 4.4cqw;
+}
+
+.a101-hosts {
+  display: block;
+  font-size: 1.4cqw;
+}
+
+.a101-number {
+  height: 1em;
+  margin-top: auto;
+  overflow: hidden;
+  font-size: 23cqw;
+  font-weight: 700;
+  line-height: 1;
+  letter-spacing: -0.04em;
+}
+
+.a101-number > div {
+  transition: transform 0.45s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.a101-number span {
+  display: block;
+  height: 1em;
+}
+
+.a101-position p {
+  margin: 0;
+  font-size: 1.9cqw;
+  line-height: 1.2;
+}
+
+/* The run itself */
+.a101-run {
+  position: relative;
+  display: grid;
+  grid-template-rows: repeat(6, 1fr);
+}
+
+.a101-marker {
+  position: absolute;
+  inset: 0 0 auto;
+  height: calc(100% / 6);
+  background: var(--signal);
+  transition: transform 0.45s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.a101-task {
+  position: relative;
+  display: flex;
+  align-items: center;
+  gap: 1.5cqw;
+  padding: 0 2.4cqw;
+  border-bottom: 1px solid var(--rule);
+  font-size: 2.25cqw;
+  white-space: nowrap;
+}
+
+.a101-task:last-child {
+  border-bottom: 0;
+}
+
+.a101-task code {
+  margin-left: auto;
+  font-family: 'JetBrains Mono', ui-monospace, Consolas, monospace;
+  font-size: 1.3cqw;
+  color: var(--ink-3);
+  transition: color 0.2s;
+}
+
+.a101-task.is-current code {
+  color: white;
+}
+
+.a101-task.is-skipped b {
+  font-weight: 400;
+  color: var(--ink-3);
+  text-decoration: line-through;
+}
+
+.a101-task.is-skipped .a101-pictogram {
+  background: var(--rule);
+  color: var(--ink-3);
+}
+
+.a101-chip {
+  margin-left: auto;
+  padding: 0.25cqw 1cqw;
+  border: 2px dashed var(--ink-3);
+  border-radius: 2px;
+  font-size: 1.4cqw;
+  font-weight: 700;
+  color: var(--ink-2);
+}
+
+/* Name and link */
+.a101-about {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1.5rem 3rem;
+  padding: 1.75rem 2.4cqw;
+  border-top: 1px solid var(--rule-2);
+  background: var(--sign);
+}
+
+.a101-about h3 {
+  font-size: 1.6rem;
+  font-weight: 700;
+  line-height: 1.2;
+  color: white;
+}
+
+.a101-about p {
+  max-width: 35em;
+  margin: 0.4rem 0 0;
+  font-size: 1rem;
+  line-height: 1.5;
+  color: var(--ink-2);
+}
+
+.a101-button {
+  display: flex;
+  flex: none;
+  align-items: center;
+  gap: 0.75rem;
+  padding: 4px 1rem 4px 4px;
+  border: 2px solid var(--ink);
+  border-radius: 2px;
+  font-weight: 700;
+  color: white;
+}
+
+.a101-button .a101-pictogram {
+  width: 34px;
+  height: 34px;
+  background: white;
+  color: var(--sign);
+}
+
+.a101-button svg {
+  transition: transform 0.2s ease-out;
+}
+
+.a101:hover .a101-button svg {
+  transform: translateX(3px);
+}
+
+@container (max-width: 640px) {
+  .a101-cover {
+    grid-template-columns: 30% 1fr;
+    height: 78cqw;
+  }
+
+  .a101-position {
+    padding: 4cqw;
+  }
+
+  .a101-play {
+    font-size: 4cqw;
+  }
+
+  .a101-play .a101-pictogram,
+  .a101-hosts,
+  .a101-task code {
+    display: none;
+  }
+
+  .a101-number {
+    font-size: 34cqw;
+  }
+
+  .a101-position p {
+    font-size: 3.8cqw;
+  }
+
+  .a101-task {
+    gap: 2.5cqw;
+    padding: 0 3cqw;
+    font-size: 4.1cqw;
+  }
+
+  .a101-task .a101-pictogram {
+    width: 6.6cqw;
+    height: 6.6cqw;
+  }
+
+  .a101-chip {
+    padding: 0.4cqw 1.4cqw;
+    border-width: 1px;
+    font-size: 3.2cqw;
+  }
+
+  .a101-about {
+    flex-direction: column;
+    align-items: flex-start;
+    padding: 1.5rem 1.25rem;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .a101-marker,
+  .a101-number > div,
+  .a101-button svg {
+    transition: none;
+  }
+}

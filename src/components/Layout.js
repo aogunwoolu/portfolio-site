@@ -9,11 +9,10 @@ export default function Layout({ children }) {
         {children}
       </main>
       <footer
-        className="border-t py-8"
-        style={{ borderColor: 'rgba(255,255,255,0.06)' }}
+        className="border-t border-white/10 pt-8 pb-24 md:pb-8"
       >
         <div className="max-w-6xl mx-auto px-6 flex flex-col md:flex-row items-center justify-between gap-4">
-          <p className="text-xs text-gray-700">
+          <p className="text-sm text-gray-400 m-0">
             © {new Date().getFullYear()} Abisade Ogunwoolu. All rights reserved.
           </p>
           <div className="flex gap-6">
@@ -21,7 +20,7 @@ export default function Layout({ children }) {
               href="https://github.com/aogunwoolu"
               target="_blank"
               rel="noreferrer"
-              className="text-xs text-gray-700 hover:text-gray-400 transition-colors"
+              className="text-link text-sm"
             >
               GitHub
             </a>
@@ -29,13 +28,13 @@ export default function Layout({ children }) {
               href="https://www.linkedin.com/in/abisade-o-0bb804155"
               target="_blank"
               rel="noreferrer"
-              className="text-xs text-gray-700 hover:text-gray-400 transition-colors"
+              className="text-link text-sm"
             >
               LinkedIn
             </a>
             <a
               href="mailto:a.ogunwoolu@outlook.com"
-              className="text-xs text-gray-700 hover:text-gray-400 transition-colors"
+              className="text-link text-sm"
             >
               Email
             </a>

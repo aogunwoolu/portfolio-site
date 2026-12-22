@@ -1,6 +1,8 @@
 import React, { useEffect, useState, useRef } from "react"
 import { graphql, Link } from "gatsby"
 import Layout from "./Layout"
+import Seo from "./Seo"
+import { goWithTitle } from "../utils/post-transition"
 import "../styles/global.css"
 import { FaPlay, FaPause, FaSync } from "react-icons/fa"
 import { defineCustomElements as deckDeckGoHighlightElement } from "@deckdeckgo/highlight-code/dist/loader"
@@ -8,23 +10,63 @@ deckDeckGoHighlightElement()
 
 const Blog = ({ data }) => {
   const post = data.markdownRemark
+  const { slug } = post.frontmatter
   const [activeHeading, setActiveHeading] = useState(null)
-  const headingsRef = useRef([])
+  const [marker, setMarker] = useState(null)
+  const contentRef = useRef(null)
+  const tocRef = useRef(null)
   const [isReading, setIsReading] = useState(false)
 
+  // The active heading is the last one to pass under the navbar
   useEffect(() => {
+    const headings = [...contentRef.current.querySelectorAll("h1[id], h2[id], h3[id], h4[id]")]
     const handleScroll = () => {
-      for (const heading of headingsRef.current) {
-        const rect = heading?.getBoundingClientRect()
-        if (rect?.top >= 0 && rect?.top <= window.innerHeight) {
-          setActiveHeading(heading?.id)
-          break
-        }
-      }
+      const passed = headings.filter(h => h.getBoundingClientRect().top <= 140).pop()
+      setActiveHeading((passed || headings[0])?.id)
     }
-    window.addEventListener("scroll", handleScroll)
+    handleScroll()
+    window.addEventListener("scroll", handleScroll, { passive: true })
     return () => window.removeEventListener("scroll", handleScroll)
-  }, [])
+  }, [post.html])
+
+  useEffect(() => {
+    const link = [...(tocRef.current?.querySelectorAll("a") || [])].find(
+      a => a.dataset.heading === activeHeading
+    )
+    if (link) setMarker({ y: link.offsetTop, height: link.offsetHeight })
+  }, [activeHeading])
+
+  useEffect(() => {
+    const buttons = [...contentRef.current.querySelectorAll(".gatsby-highlight")].map(block => {
+      const button = document.createElement("button")
+      button.type = "button"
+      button.className = "copy-code"
+      button.textContent = "Copy"
+      let timer
+      button.addEventListener("click", async () => {
+        try {
+          await navigator.clipboard.writeText(block.querySelector("code").textContent)
+          button.textContent = "Copied"
+        } catch {
+          button.textContent = "Couldn't copy"
+        }
+        clearTimeout(timer)
+        timer = setTimeout(() => { button.textContent = "Copy" }, 1600)
+      })
+      block.appendChild(button)
+      return button
+    })
+    return () => buttons.forEach(button => button.remove())
+  }, [post.html])
+
+  const goToHeading = (e, id) => {
+    const target = document.getElementById(id)
+    if (!target) return
+    e.preventDefault()
+    const still = window.matchMedia("(prefers-reduced-motion: reduce)").matches
+    target.scrollIntoView({ behavior: still ? "auto" : "smooth" })
+    window.history.replaceState(window.history.state, "", `#${id}`)
+  }
 
   useEffect(() => {
     return () => {
@@ -58,7 +100,7 @@ const Blog = ({ data }) => {
   }
 
   const headingList = post.headings.filter(
-    h => h.value && h.value.toLowerCase() !== "table of contents"
+    h => h.id && h.value && h.value.toLowerCase() !== "table of contents"
   )
 
   return (
@@ -69,32 +111,25 @@ const Blog = ({ data }) => {
           <div className="flex-1 min-w-0">
             {/* Back link */}
             <Link
-              to="/blog"
-              className="inline-flex items-center gap-2 text-sm font-medium mb-8 transition-colors duration-200"
-              style={{ color: "#b556ff" }}
-              onMouseEnter={e => (e.currentTarget.style.color = "#d08aff")}
-              onMouseLeave={e => (e.currentTarget.style.color = "#b556ff")}
+              to="/blog/"
+              onClick={e => goWithTitle(e, "/blog/", slug)}
+              className="text-link text-sm"
             >
-              ← Back to Blog
+              Back to blog
             </Link>
 
             {/* Post header */}
             <div
-              className="rounded-2xl p-8 mb-8"
-              style={{
-                background: "rgba(255,255,255,0.03)",
-                border: "1px solid rgba(255,255,255,0.07)",
-              }}
+              className="post-header mt-6 mb-8"
             >
               <h1 className="text-4xl font-extrabold text-white leading-tight mb-4">
-                {post.frontmatter.title}
+                <span className="inline-block" data-post-title={slug}>{post.frontmatter.title}</span>
               </h1>
 
               <div className="flex flex-wrap items-center gap-4 justify-between">
                 <div className="flex items-center gap-3 flex-wrap">
                   <span
-                    className="text-sm font-semibold"
-                    style={{ color: "#b556ff" }}
+                    className="text-sm font-semibold text-accent"
                   >
                     {post.frontmatter.author}
                   </span>
@@ -113,20 +148,7 @@ const Blog = ({ data }) => {
                   {!isReading ? (
                     <button
                       onClick={handleReadAloud}
-                      className="flex items-center gap-2 text-xs px-3 py-1.5 rounded-full transition-all duration-200"
-                      style={{
-                        background: "rgba(143,0,255,0.12)",
-                        border: "1px solid rgba(143,0,255,0.3)",
-                        color: "#c97aff",
-                      }}
-                      onMouseEnter={e => {
-                        e.currentTarget.style.background =
-                          "rgba(143,0,255,0.22)"
-                      }}
-                      onMouseLeave={e => {
-                        e.currentTarget.style.background =
-                          "rgba(143,0,255,0.12)"
-                      }}
+                      className="button-quiet"
                     >
                       <FaPlay size={10} /> Listen
                     </button>
@@ -134,23 +156,13 @@ const Blog = ({ data }) => {
                     <div className="flex items-center gap-2">
                       <button
                         onClick={handlePauseReading}
-                        className="flex items-center gap-2 text-xs px-3 py-1.5 rounded-full transition-all duration-200"
-                        style={{
-                          background: "rgba(143,0,255,0.18)",
-                          border: "1px solid rgba(143,0,255,0.4)",
-                          color: "#c97aff",
-                        }}
+                        className="button-quiet"
                       >
                         <FaPause size={10} /> Stop
                       </button>
                       <button
                         onClick={handleRestartReading}
-                        className="flex items-center gap-2 text-xs px-3 py-1.5 rounded-full transition-all duration-200"
-                        style={{
-                          background: "rgba(143,0,255,0.12)",
-                          border: "1px solid rgba(143,0,255,0.3)",
-                          color: "#c97aff",
-                        }}
+                        className="button-quiet"
                       >
                         <FaSync size={10} /> Restart
                       </button>
@@ -162,10 +174,10 @@ const Blog = ({ data }) => {
 
             {/* Post content */}
             <div
+              ref={contentRef}
               className="
                 prose-container
-                [&_a]:text-[#b556ff] [&_a:hover]:text-[#d08aff]
-                [&_code]:font-mono [&_code]:text-sm
+                                [&_code]:font-mono [&_code]:text-sm
                 [&_:not(pre)>code]:text-white [&_:not(pre)>code]:bg-[#1a1228] [&_:not(pre)>code]:rounded-md [&_:not(pre)>code]:py-0.5 [&_:not(pre)>code]:px-1.5
                 [&_.gatsby-highlight]:my-6
                 [&_img]:w-full [&_img]:rounded-xl [&_img]:my-6 [&_img]:object-cover
@@ -183,86 +195,51 @@ const Blog = ({ data }) => {
 
             {/* Tags footer */}
             <div
-              className="mt-12 pt-8 flex flex-wrap gap-2"
-              style={{ borderTop: "1px solid rgba(255,255,255,0.07)" }}
+              className="mt-12 pt-8 flex flex-wrap gap-2 border-t border-white/10"
             >
               {post.frontmatter.tags.map((tag, i) => (
-                <span
-                  key={i}
-                  className="text-xs rounded-full px-3 py-1 font-medium"
-                  style={{
-                    background: "rgba(143,0,255,0.12)",
-                    border: "1px solid rgba(143,0,255,0.28)",
-                    color: "#c97aff",
-                  }}
-                >
-                  {tag}
-                </span>
+                <span key={i} className="tag">{tag}</span>
               ))}
             </div>
 
             {/* Back link footer */}
             <div className="mt-10">
               <Link
-                to="/blog"
-                className="inline-flex items-center gap-2 text-sm font-medium transition-colors duration-200"
-                style={{ color: "#b556ff" }}
-                onMouseEnter={e => (e.currentTarget.style.color = "#d08aff")}
-                onMouseLeave={e => (e.currentTarget.style.color = "#b556ff")}
-              >
-                ← Back to Blog
-              </Link>
+              to="/blog/"
+              onClick={e => goWithTitle(e, "/blog/", slug)}
+              className="text-link text-sm"
+            >
+              Back to blog
+            </Link>
             </div>
           </div>
 
           {/* Table of Contents sidebar */}
           {headingList.length > 0 && (
             <aside className="hidden lg:block w-64 flex-shrink-0">
-              <div className="sticky top-28">
-                <div
-                  className="rounded-2xl p-6"
-                  style={{
-                    background: "rgba(255,255,255,0.03)",
-                    border: "1px solid rgba(255,255,255,0.07)",
-                  }}
-                >
-                  <p
-                    className="text-xs font-semibold uppercase tracking-widest mb-4"
-                    style={{ color: "#b556ff" }}
-                  >
-                    Contents
-                  </p>
-                  <ul className="flex flex-col gap-2">
-                    {headingList.map(heading => (
-                      <li key={heading.id}>
-                        <a
-                          href={`#${heading.id}`}
-                          className="text-sm leading-snug transition-colors duration-150 block py-0.5"
-                          style={{
-                            color:
-                              activeHeading === heading.id
-                                ? "#b556ff"
-                                : "#9ca3af",
-                            fontWeight:
-                              activeHeading === heading.id ? "600" : "400",
-                          }}
-                          onMouseEnter={e =>
-                            (e.currentTarget.style.color = "#b556ff")
-                          }
-                          onMouseLeave={e => {
-                            e.currentTarget.style.color =
-                              activeHeading === heading.id
-                                ? "#b556ff"
-                                : "#9ca3af"
-                          }}
-                        >
-                          {heading.value}
-                        </a>
-                      </li>
-                    ))}
-                  </ul>
-                </div>
-              </div>
+              <nav className="toc sticky top-28" aria-label="Contents">
+                <p className="text-base font-semibold text-white m-0 mb-3">Contents</p>
+                <ul ref={tocRef}>
+                  {marker && (
+                    <span
+                      className="toc-marker"
+                      style={{ transform: `translateY(${marker.y}px)`, height: marker.height }}
+                    />
+                  )}
+                  {headingList.map(heading => (
+                    <li key={heading.id}>
+                      <a
+                        href={`#${heading.id}`}
+                        data-heading={heading.id}
+                        onClick={e => goToHeading(e, heading.id)}
+                        className={activeHeading === heading.id ? "is-active" : ""}
+                      >
+                        {heading.value}
+                      </a>
+                    </li>
+                  ))}
+                </ul>
+              </nav>
             </aside>
           )}
         </div>
@@ -272,6 +249,13 @@ const Blog = ({ data }) => {
 }
 
 export default Blog
+
+export const Head = ({ data }) => (
+  <Seo
+    title={`${data.markdownRemark.frontmatter.title} | Abisade Ogunwoolu`}
+    description={data.markdownRemark.frontmatter.description}
+  />
+)
 
 export const pageQuery = graphql`
   query ($id: String!) {

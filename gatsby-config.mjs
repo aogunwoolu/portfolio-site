@@ -37,6 +37,10 @@ const config = {
           },
           'gatsby-remark-copy-linked-files',
           {
+            resolve: 'gatsby-remark-autolink-headers',
+            options: { icon: false },
+          },
+          {
             resolve: 'gatsby-remark-prismjs',
             options: {
               classPrefix: 'language-',
